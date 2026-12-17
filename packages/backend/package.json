@@ -49,7 +49,7 @@
     "@backstage/plugin-user-settings-backend": "^0.4.10",
     "app": "link:../app",
     "better-sqlite3": "^12.0.0",
-    "node-gyp": "^10.0.0",
+    "node-gyp": "^13.0.0",
     "pg": "^8.11.3"
   },
   "devDependencies": {
