@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
       - run: corepack enable
       - run: yarn install --immutable
       - run: yarn ci
