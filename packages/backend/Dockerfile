@@ -15,7 +15,7 @@
 # Alternatively, there is also a multi-stage Dockerfile documented here:
 # https://backstage.io/docs/deployment/docker#multi-stage-build
 
-FROM node:26-trixie-slim AS dependencies
+FROM node:24-trixie-slim AS dependencies
 
 # Compile the native production dependencies in a disposable build stage.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -55,7 +55,7 @@ RUN tar xzf skeleton.tar.gz && rm skeleton.tar.gz
 RUN --mount=type=cache,target=/home/node/.cache/yarn,sharing=locked,uid=1000,gid=1000 \
     yarn workspaces focus --all --production && yarn cache clean
 
-FROM node:26-trixie-slim AS runtime
+FROM node:24-trixie-slim AS runtime
 
 # Native modules built above dynamically link to these runtime libraries. Keep the
 # compiler, headers, pkg-config, and Python out of the final image.
