@@ -1,4 +1,67 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"]
+  "extends": ["config:recommended"],
+  "gitIgnoredAuthors": ["360661234+ddupan-bot[bot]@users.noreply.github.com"],
+  "customManagers": [
+    {
+      "description": "The Backstage release lives only in backstage.json. Renovate bumps it; .github/workflows/regenerate.yml then runs `backstage-cli versions:bump` on the branch, which aligns every @backstage/* package and yarn.lock to that release's manifest. Adapted from github>secustor/backstage-renovate-config (presets/update-backstage-json), copied rather than extended so no external repository can change this config.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^backstage\\.json$/"],
+      "matchStrings": ["\"version\":\\s*\"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "backstage/backstage",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "@backstage/* packages move only through versions:bump. Bumped one by one they leave two versions of shared packages in the tree (#14: frontend-plugin-api twice, TS2742).",
+      "matchDatasources": ["npm"],
+      "matchSourceUrls": ["https://github.com/backstage/backstage"],
+      "enabled": false
+    },
+    {
+      "description": "Same age as .yarnrc.yml's npmMinimalAgeGate: versions:bump resolves the release's transitive dependencies, and yarn refuses any younger than 3 days.",
+      "matchDepNames": ["backstage/backstage"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Framework majors Backstage does not support yet (from secustor/backstage-renovate-config presets/unsupported-framework-upgrades). Each lifts when the linked issue closes.",
+      "matchDatasources": ["npm"],
+      "matchPackageNames": [
+        "express",
+        "@types/express",
+        "@types/express-serve-static-core"
+      ],
+      "allowedVersions": "<5.0.0"
+    },
+    {
+      "description": "React 19: https://github.com/backstage/backstage/issues/28080",
+      "extends": ["packages:react"],
+      "allowedVersions": "<19.0.0"
+    },
+    {
+      "description": "React Router 7: https://github.com/backstage/backstage/issues/27927 (DEV-20)",
+      "matchSourceUrls": ["https://github.com/remix-run/react-router"],
+      "allowedVersions": "<7.0.0"
+    },
+    {
+      "description": "Zod 4: https://github.com/backstage/backstage/issues/30607",
+      "matchDatasources": ["npm"],
+      "matchPackageNames": ["zod"],
+      "allowedVersions": "<4.0.0"
+    },
+    {
+      "description": "TypeScript 7 ships no JS compiler API, which typescript-eslint and the Backstage CLI build need: https://github.com/backstage/backstage/issues/35108 (#22 failed verify).",
+      "matchDatasources": ["npm"],
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7.0.0"
+    },
+    {
+      "description": "Prettier follows the Backstage app template (create-app 1.58.0 pins ^2.3.2; formatting comes from @backstage/cli/config/prettier). #21 (v3) failed verify.",
+      "matchDatasources": ["npm"],
+      "matchPackageNames": ["prettier"],
+      "allowedVersions": "<3.0.0"
+    }
+  ]
 }

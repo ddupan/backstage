@@ -1,0 +1,72 @@
+name: Regenerate
+
+# Renovate bumps only backstage.json (renovate.json); Backstage releases must be applied with
+# `backstage-cli versions:bump`, which Mend-hosted Renovate cannot run (no postUpgradeTasks). This
+# runs it on Renovate's branch and pushes the result as ddupan-bot: an App token, so the push starts
+# CI again (a GITHUB_TOKEN push would not); renovate.json's gitIgnoredAuthors keeps Renovate managing
+# the branch. The rerun finds nothing to change and stops.
+#
+# It runs the new release's CLI with a token that can write this repository's contents, so only
+# Renovate's own same-repository branches trigger it; the App has no workflows permission.
+on:
+  pull_request:
+    branches: [main]
+    paths: [backstage.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  versions-bump:
+    if: >-
+      github.event.pull_request.user.login == 'renovate[bot]' &&
+      startsWith(github.head_ref, 'renovate/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
+    steps:
+      # No owner/repositories: the token is valid for this repository only.
+      - id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          token: ${{ steps.token.outputs.token }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: corepack enable
+
+      # The release is whatever Renovate wrote. bump aligns every @backstage/* package to its manifest
+      # and runs yarn install itself, which must be allowed to rewrite yarn.lock (CI=true makes yarn
+      # immutable by default).
+      - name: versions:bump
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
+        run: |
+          set -euo pipefail
+          yarn install --immutable
+          yarn backstage-cli versions:bump --release "$(jq -er .version backstage.json)"
+
+      - name: Commit and push
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "packages already match backstage.json"
+            exit 0
+          fi
+          git config user.name 'ddupan-bot[bot]'
+          git config user.email '360661234+ddupan-bot[bot]@users.noreply.github.com'
+          git commit -qam "chore(deps): backstage-cli versions:bump --release $(jq -r .version backstage.json)"
+          git push origin "HEAD:${BRANCH}"
+          git show --stat --format='%h %s' HEAD >> "$GITHUB_STEP_SUMMARY"
