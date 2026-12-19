@@ -53,9 +53,10 @@ auth:
         clientId: ${AUTH_OIDC_CLIENT_ID}
         clientSecret: ${AUTH_OIDC_CLIENT_SECRET}
         prompt: auto
-
-# Repositories are discovered by packages/backend/src/modules/giteaUserDiscovery.ts;
-# the upstream Gitea provider only enumerates organizations.
+    github:
+      production:
+        clientId: ${GITHUB_APP_CLIENT_ID}
+        clientSecret: ${GITHUB_APP_CLIENT_SECRET}
 
 # Each repository publishes its own docs from CI via
 # panxiao81/ci-actions/publish-techdocs; Backstage only reads the bucket.

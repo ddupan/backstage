@@ -1,7 +1,7 @@
 # Architecture boundaries
 
 This repository owns the Backstage application: source code, plugins,
-configuration templates, tests, and the Gitea Actions workflow that publishes
+configuration templates, tests, and the GitHub Actions workflow that publishes
 the application image to Zot.
 
 The `homelab-infra` repository owns only the Kubernetes and Flux declarations
@@ -23,11 +23,12 @@ Documentation is published separately: each repository's `techdocs` CI job
 builds its TechDocs and uploads them to the shared SeaweedFS `techdocs` bucket,
 which Backstage reads. Changing docs does not rebuild the image.
 
-Backstage observes Gitea, Kubernetes, and Flux. It may propose changes through
+Backstage observes GitHub, Kubernetes, and Flux. It may propose changes through
 pull requests, but it must not apply Kubernetes resources or reconcile
 deployments directly.
 
 Service catalog descriptors remain in each service's source repository as
-`catalog-info.yaml`. The catalog backend discovers them through Gitea. Explicit
+`catalog-info.yaml`. The catalog backend discovers them in the `ddupan` GitHub
+organization. Explicit
 catalog `Location` resources are reserved for repositories that cannot follow
 that convention.
