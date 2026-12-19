@@ -6,7 +6,7 @@ import {
   createOAuthProviderFactory,
 } from '@backstage/plugin-auth-node';
 
-const USERNAME_PATTERN = /^[a-z0-9](?:[a-z0-9._-]{0,61}[a-z0-9])?$/;
+const ENTITY_NAME_PATTERN = /^[a-z0-9](?:[a-z0-9._-]{0,61}[a-z0-9])?$/;
 
 export function userRefFromClaims(claims: Record<string, unknown>): string {
   const preferredUsername = claims.preferred_username;
@@ -18,7 +18,7 @@ export function userRefFromClaims(claims: Record<string, unknown>): string {
   }
 
   const username = preferredUsername.toLocaleLowerCase('en-US');
-  if (!USERNAME_PATTERN.test(username)) {
+  if (!ENTITY_NAME_PATTERN.test(username)) {
     throw new Error(
       'The identity provider returned an invalid preferred_username claim',
     );
@@ -29,6 +29,32 @@ export function userRefFromClaims(claims: Record<string, unknown>): string {
     namespace: 'default',
     name: username,
   });
+}
+
+/**
+ * The user plus the groups the identity provider released (direct AD
+ * memberships). Taken from the login rather than the catalog, so authorization
+ * does not depend on the AD import having run. Groups whose names cannot be
+ * catalog entities (e.g. "Domain Admins") are not imported either, and are
+ * skipped.
+ */
+export function ownershipRefsFromClaims(
+  claims: Record<string, unknown>,
+): string[] {
+  const groups = claims.groups ?? [];
+  if (
+    !Array.isArray(groups) ||
+    !groups.every(group => typeof group === 'string')
+  ) {
+    throw new Error('The identity provider returned an invalid groups claim');
+  }
+  const groupRefs = groups
+    .map(group => group.toLocaleLowerCase('en-US'))
+    .filter(name => ENTITY_NAME_PATTERN.test(name))
+    .map(name =>
+      stringifyEntityRef({ kind: 'Group', namespace: 'default', name }),
+    );
+  return [userRefFromClaims(claims), ...groupRefs];
 }
 
 /**
@@ -47,16 +73,11 @@ export default createBackendModule({
           factory: createOAuthProviderFactory({
             authenticator: oidcAuthenticator,
             async signInResolver(info, ctx) {
-              const userRef = userRefFromClaims(
+              const ent = ownershipRefsFromClaims(
                 info.result.fullProfile.userinfo,
               );
 
-              return ctx.issueToken({
-                claims: {
-                  sub: userRef,
-                  ent: [userRef],
-                },
-              });
+              return ctx.issueToken({ claims: { sub: ent[0], ent } });
             },
           }),
         });

@@ -193,6 +193,11 @@ events:
   # event bus for that plugin until restart; `always` retries with backoff.
   useEventBus: always
 
+homelab:
+  # The AD group of platform administrators (infrastructure/samba-ad); its
+  # members may write, everyone else may only read.
+  adminGroup: group:default/platform-admins
+
 # see https://backstage.io/docs/permissions/getting-started for more on the permission framework
 permission:
   # setting this to `false` will disable permissions
