@@ -18,7 +18,6 @@ import {
 import { SignInPageBlueprint } from '@backstage/plugin-app-react';
 import catalogPlugin from '@backstage/plugin-catalog/alpha';
 import { navModule } from './modules/nav';
-import { homeModule } from './modules/home';
 
 const ssoAuthApiRef = createApiRef<
   OpenIdConnectApi & ProfileInfoApi & BackstageIdentityApi & SessionApi
@@ -73,5 +72,5 @@ const ssoAuthModule = createFrontendModule({
 });
 
 export default createApp({
-  features: [catalogPlugin, navModule, homeModule, ssoAuthModule],
+  features: [catalogPlugin, navModule, ssoAuthModule],
 });
