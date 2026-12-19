@@ -27,8 +27,8 @@ app:
     - home-page-widget:home/toolkit:
         config:
           tools:
-            - url: https://git.ddupan.top
-              label: Gitea
+            - url: https://github.com/ddupan
+              label: GitHub
               icon: dashboard
             - url: https://grafana.lab.ddupan.top
               label: Grafana
@@ -36,22 +36,19 @@ app:
             - url: https://sso.ddupan.top/console
               label: SSO
               icon: dashboard
-            - url: https://auth.ddupan.top
-              label: Authelia
-              icon: dashboard
-            - url: https://bao.ad.ddupan.top:8200/ui/
+            - url: https://bao.lab.ddupan.top:8200/ui/
               label: OpenBao
               icon: dashboard
             - url: https://pve1.ad.ddupan.top:8006/
               label: Proxmox
               icon: dashboard
-            - url: https://incus.ad.ddupan.top
+            - url: https://incus.lab.ddupan.top
               label: Incus
               icon: dashboard
-            - url: https://nexus.ad.ddupan.top
+            - url: https://nexus.lab.ddupan.top
               label: Nexus
               icon: dashboard
-            - url: https://dns.ad.ddupan.top
+            - url: https://dns.lab.ddupan.top
               label: DNS
               icon: dashboard
             - url: /docs/default/component/homelab-wiki
