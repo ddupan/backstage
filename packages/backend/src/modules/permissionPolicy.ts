@@ -1,4 +1,8 @@
-import { createBackendModule } from '@backstage/backend-plugin-api';
+import {
+  coreServices,
+  createBackendModule,
+} from '@backstage/backend-plugin-api';
+import { parseEntityRef, stringifyEntityRef } from '@backstage/catalog-model';
 import {
   AuthorizeResult,
   PolicyDecision,
@@ -10,22 +14,21 @@ import {
 } from '@backstage/plugin-permission-node';
 import { policyExtensionPoint } from '@backstage/plugin-permission-node/alpha';
 
-// ponytail: hard-coded admin list; move to config or an identity-provider group when
-// there is more than one admin.
-const ADMINS = new Set(['user:default/panxiao81']);
-
 /**
- * Admins may do anything; every other signed-in user may only read.
+ * Members of the admin group (homelab.adminGroup, e.g. the AD group
+ * platform-admins) may do anything; every other signed-in user may only read.
  * Permissions without an action (e.g. kubernetes.proxy,
  * scaffolder.action.execute) are not reads and are denied.
  * Service-to-service calls never reach this policy.
  */
 export class ReadOnlyUnlessAdminPolicy implements PermissionPolicy {
+  constructor(private readonly adminGroupRef: string) {}
+
   async handle(
     request: PolicyQuery,
     user?: PolicyQueryUser,
   ): Promise<PolicyDecision> {
-    if (user && ADMINS.has(user.info.userEntityRef)) {
+    if (user?.info.ownershipEntityRefs.includes(this.adminGroupRef)) {
       return { result: AuthorizeResult.ALLOW };
     }
     return {
@@ -42,9 +45,15 @@ export default createBackendModule({
   moduleId: 'read-only-unless-admin-policy',
   register(reg) {
     reg.registerInit({
-      deps: { policy: policyExtensionPoint },
-      async init({ policy }) {
-        policy.setPolicy(new ReadOnlyUnlessAdminPolicy());
+      deps: { policy: policyExtensionPoint, config: coreServices.rootConfig },
+      async init({ policy, config }) {
+        const adminGroupRef = stringifyEntityRef(
+          parseEntityRef(config.getString('homelab.adminGroup'), {
+            defaultKind: 'group',
+            defaultNamespace: 'default',
+          }),
+        );
+        policy.setPolicy(new ReadOnlyUnlessAdminPolicy(adminGroupRef));
       },
     });
   },

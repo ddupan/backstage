@@ -58,6 +58,39 @@ auth:
         clientId: ${GITHUB_APP_CLIENT_ID}
         clientSecret: ${GITHUB_APP_CLIENT_SECRET}
 
+# Users and groups come from the homelab AD (dc1), read as the read-only
+# svc-backstage. Service accounts (svc-*), disabled and built-in accounts, and
+# AD's built-in groups are left out.
+catalog:
+  providers:
+    ldapOrg:
+      ad:
+        target: ldaps://dc1.ad.ddupan.top
+        bind:
+          dn: ${LDAP_BIND_DN}
+          secret: ${LDAP_BIND_PASSWORD}
+        users:
+          - dn: CN=Users,DC=ad,DC=ddupan,DC=top
+            options:
+              filter: (&(objectCategory=person)(objectClass=user)(!(isCriticalSystemObject=TRUE))(!(userAccountControl:1.2.840.113556.1.4.803:=2))(!(sAMAccountName=svc-*)))
+            map:
+              rdn: cn
+              name: sAMAccountName
+              displayName: displayName
+              email: mail
+        groups:
+          - dn: CN=Users,DC=ad,DC=ddupan,DC=top
+            options:
+              # DnsAdmins and DnsUpdateProxy are created by Samba's provisioning
+              # but are not marked as critical system objects.
+              filter: (&(objectClass=group)(!(isCriticalSystemObject=TRUE))(!(cn=DnsAdmins))(!(cn=DnsUpdateProxy)))
+            map:
+              name: cn
+              description: description
+        schedule:
+          frequency: { hours: 1 }
+          timeout: { minutes: 5 }
+
 # Each repository publishes its own docs from CI via
 # panxiao81/ci-actions/publish-techdocs; Backstage only reads the bucket.
 techdocs:
