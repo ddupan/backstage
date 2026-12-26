@@ -1578,17 +1578,17 @@ __metadata:
   linkType: hard
 
 "@backstage-community/plugin-github-pull-requests-board@npm:^1.7.1":
-  version: 1.7.1
-  resolution: "@backstage-community/plugin-github-pull-requests-board@npm:1.7.1"
+  version: 1.8.0
+  resolution: "@backstage-community/plugin-github-pull-requests-board@npm:1.8.0"
   dependencies:
-    "@backstage/catalog-model": "npm:^1.10.3"
-    "@backstage/core-compat-api": "npm:^0.6.0"
-    "@backstage/core-components": "npm:^0.18.16"
-    "@backstage/core-plugin-api": "npm:^1.13.0"
-    "@backstage/frontend-plugin-api": "npm:^1.0.0"
-    "@backstage/integration": "npm:^2.2.0"
-    "@backstage/plugin-catalog-react": "npm:^4.0.0"
-    "@backstage/ui": "npm:^0.20.0"
+    "@backstage/catalog-model": "npm:^1.10.4"
+    "@backstage/core-compat-api": "npm:^0.6.1"
+    "@backstage/core-components": "npm:^0.18.17"
+    "@backstage/core-plugin-api": "npm:^1.13.1"
+    "@backstage/frontend-plugin-api": "npm:^1.1.0"
+    "@backstage/integration": "npm:^2.4.0"
+    "@backstage/plugin-catalog-react": "npm:^4.1.0"
+    "@backstage/ui": "npm:^0.20.1"
     "@material-ui/core": "npm:^4.12.2"
     "@material-ui/lab": "npm:4.0.0-alpha.61"
     "@octokit/rest": "npm:^19.0.3"
@@ -1600,7 +1600,7 @@ __metadata:
     react: ^18.0.0
     react-dom: ^18.0.0
     react-router-dom: ^6.30.2
-  checksum: 10c0/ab5d08a91dba28bdd0b9d5333e459be06f3a59c76769c14699c53d75a4201bc36fec7251a23787a2e0a717b5d5248c282b6bb3c153cc60cd691ea03ac5c3b3e8
+  checksum: 10c0/a38fdaa3c663fc93cb4625cfc6dabc733a633d145d8eff6c4b039eff5cf1d9681108182d9f244dc9291377c752b6c2946810ed5b3122daa8fdad2e1a576be8cb
   languageName: node
   linkType: hard
 
